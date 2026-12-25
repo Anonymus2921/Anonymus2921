@@ -23,6 +23,7 @@ export type Theme = {
   hillFar: string;
   hillNear: string;
   water: string;
+  tree: string;
 };
 
 export const themes: readonly Theme[] = [
@@ -46,6 +47,7 @@ export const themes: readonly Theme[] = [
     hillFar: "#2B2150",
     hillNear: "#372A60",
     water: "#221A40",
+    tree: "#241F48",
   },
   {
     name: "light",
@@ -67,5 +69,6 @@ export const themes: readonly Theme[] = [
     hillFar: "#F3DDC0",
     hillNear: "#E7C8A4",
     water: "#F6E5CC",
+    tree: "#C9C79A",
   },
 ];

@@ -24,15 +24,21 @@ const CHI = ["Tý", "Sửu", "Dần", "Mão", "Thìn", "Tỵ", "Ngọ", "Mùi", 
 /** Mốc can chi: năm 4 sau Công nguyên là Giáp Tý. */
 const yearName = (year: number): string => `${CAN[(year - 4) % 10]} ${CHI[(year - 4) % 12]}`;
 
-/** Dòng đếm ngược tới Tết; giữ lời chúc trong ba ngày Tết. */
-export function tetLine(now = new Date()): string {
+type Tet = { left: number; name: string; year: number };
+
+/** Tết sắp tới, hoặc Tết đang diễn ra trong ba ngày đầu năm (`left` từ 0 về -2). */
+export function upcomingTet(now = new Date()): Tet | null {
   const today = Math.floor((now.getTime() + 7 * 3_600_000) / DAY);
   for (const date of NEW_YEARS) {
     const left = Date.parse(date) / DAY - today;
-    const name = yearName(Number(date.slice(0, 4)));
-    if (left > 0) return `Còn ${left} ngày nữa là Tết ${name}`;
-    if (left > -3) return `Mùng ${1 - left} Tết ${name}`;
+    const year = Number(date.slice(0, 4));
+    if (left > -3) return { left, name: yearName(year), year };
   }
+  return null;
+}
+
+export function tetLine(tet = upcomingTet()): string {
   // Hết bảng thì vẫn vẽ được ảnh thay vì làm hỏng workflow hằng ngày.
-  return "An khang thịnh vượng";
+  if (!tet) return "An khang thịnh vượng";
+  return tet.left > 0 ? `Còn ${tet.left} ngày nữa là Tết ${tet.name}` : `Mùng ${1 - tet.left} Tết ${tet.name}`;
 }
