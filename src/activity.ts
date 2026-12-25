@@ -1,14 +1,14 @@
-import { BIRD } from "./drum";
 import type { Day, ProfileData } from "./github";
 import { motion, ROLL } from "./motion";
+import { clip, flowerDefs, frame, paper, SWALLOW } from "./ornament";
 import { n, svgDoc } from "./svg";
 import type { Theme } from "./theme";
 import { Glyphs, measure, type TextStyle } from "./type";
 
 const W = 880;
-const H = 232;
-const PAD = 28;
-const TOP = 112; // centre of the Sunday row
+const H = 262;
+const PAD = 30;
+const TOP = 134; // centre of the Sunday row
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 /** Current and longest runs of days with a contribution. An empty today does not break the current run. */
@@ -45,9 +45,8 @@ export function activityAlt(data: ProfileData): string {
 }
 
 /**
- * The contribution calendar drawn with the drum's dotted circles: busier days
- * get fuller rings. Weeks fade in left to right on load and a Lạc bird keeps
- * flying across the year.
+ * Lịch đóng góp là một vườn đào: ngày trống là chấm đất, ngày càng nhiều đóng góp
+ * hoa càng nở to. Vườn nở dần từ trái sang phải khi tải, chim én bay ngang.
  */
 export function activityArt(t: Theme, data: ProfileData): string {
   const g = new Glyphs();
@@ -57,8 +56,8 @@ export function activityArt(t: Theme, data: ProfileData): string {
   const label: TextStyle = { font: "mono", size: 11 };
   let x = PAD;
   const header = headline(data).map(([value, text], i) => {
-    const rolled = g.roll(num, value.toLocaleString("en-US"), x, 50, { fill: t.ink, delay: 0.3 + i * 0.15 });
-    const out = rolled.svg + g.text(label, text, x + rolled.width + 9, 50, { fill: t.muted });
+    const rolled = g.roll(num, value.toLocaleString("en-US"), x, 82, { fill: t.ink, delay: 0.3 + i * 0.15 });
+    const out = rolled.svg + g.text(label, text, x + rolled.width + 9, 82, { fill: t.muted });
     x += rolled.width + 9 + measure(label, text) + 34;
     return out;
   });
@@ -70,37 +69,37 @@ export function activityArt(t: Theme, data: ProfileData): string {
     const month = Number(week[0]!.date.slice(5, 7)) - 1;
     const previous = c > 0 ? Number(data.weeks[c - 1]![0]!.date.slice(5, 7)) - 1 : -1;
     if (month === previous || c - lastLabel < 3) return;
-    months.push(g.text({ font: "mono", size: 10 }, MONTHS[month]!, PAD + c * pitch + 2, 94, { fill: t.muted }));
+    months.push(g.text({ font: "mono", size: 10 }, MONTHS[month]!, PAD + c * pitch + 2, 116, { fill: t.muted }));
     lastLabel = c;
   });
 
   const columns = data.weeks.map((week, c) => {
     const cx = PAD + (c + 0.5) * pitch;
-    const days = week.map((d) => `<use href="#c${d.level}" x="${n(cx)}" y="${n(TOP + d.weekday * pitch)}"/>`).join("");
+    const days = week
+      .map((d) => `<use href="#c${d.level}" transform="translate(${n(cx)} ${n(TOP + d.weekday * pitch)}) rotate(${(c * 47 + d.weekday * 29) % 72})"/>`)
+      .join("");
     return `<g class="wk" style="animation-delay:${n(0.2 + c * 0.018)}s">${days}</g>`;
   });
 
   const cells =
-    `<g id="c0"><circle r="1.4" fill="${t.line}" opacity=".28"/></g>` +
-    `<g id="c1"><circle r="2.6" fill="${t.patina}" opacity=".7"/></g>` +
-    `<g id="c2" fill="${t.patina}"><circle r="3.5" fill="none" stroke="${t.patina}" stroke-width="1.2"/><circle r="1.25"/></g>` +
-    `<g id="c3" fill="${t.patina}"><circle r="4.5" fill="none" stroke="${t.patina}" stroke-width="1.4"/><circle r="1.9"/></g>` +
-    `<g id="c4"><circle r="5.4" fill="${t.patina}"/></g>`;
+    `<g id="c0"><circle r="1.4" fill="${t.line}" opacity=".4"/></g>` +
+    `<g id="c1"><use href="#nudao" transform="translate(0 2.6) scale(.8)"/></g>` +
+    `<g id="c2"><use href="#dao" transform="scale(.5)"/></g>` +
+    `<g id="c3"><use href="#dao" transform="scale(.64)"/></g>` +
+    `<g id="c4"><use href="#mai" transform="scale(.8)"/></g>`;
 
-  // At rest (reduced motion) the bird perches above the newest week. Otherwise
-  // it crosses the year in 9.6s, then stays out of frame for the rest of the
-  // 24s loop, so the image is only repainted while it is flying.
-  const restX = W - PAD - 30;
+  // Lúc nghỉ (reduced motion) chim đậu ở góc phải phía trên các tuần mới nhất.
   const bird =
-    `<g class="glide" style="transform:translateX(${restX}px)">` +
-    `<use href="#bird" y="72" color="${t.bronze}" stroke="currentColor" fill="none"/></g>`;
+    `<g class="glide" style="transform:translate(${W - 86}px,52px)"><use href="#en" transform="scale(.75)" fill="${t.ink}" fill-opacity=".85"/></g>`;
 
-  const frame = `<rect x=".5" y=".5" width="${W - 1}" height="${H - 1}" rx="14" fill="none" stroke="${t.line}" stroke-opacity=".16"/>`;
+  const heading =
+    g.text({ font: "brush", size: 25 }, "Vườn đào", PAD, 46, { fill: t.gold }) +
+    g.text({ font: "mono", size: 11 }, "more contributions, fuller blossoms", PAD + 118, 44, { fill: t.muted });
   const style = motion(
     ROLL,
-    `.wk{animation:wk .5s ease-out backwards}@keyframes wk{from{opacity:0;transform:translateY(5px)}}`,
-    `.glide{animation:glide 24s steps(230) infinite}` +
-      `@keyframes glide{0%{transform:translateX(${W + 30}px)}40%,100%{transform:translateX(-30px)}}`,
+    `.wk{animation:wk .6s cubic-bezier(.3,1.4,.5,1) backwards}@keyframes wk{from{opacity:0;transform:translateY(8px)}}`,
+    `.glide{animation:glide 22s linear infinite}` +
+      `@keyframes glide{0%{transform:translate(${W + 40}px,70px)}12%{transform:translate(${W * 0.74}px,40px)}25%{transform:translate(${W * 0.46}px,64px)}38%{transform:translate(${W * 0.2}px,34px)}50%,100%{transform:translate(-50px,50px)}}`,
   );
 
   return svgDoc({
@@ -108,7 +107,7 @@ export function activityArt(t: Theme, data: ProfileData): string {
     height: H,
     title: activityAlt(data),
     style,
-    defs: BIRD + cells + g.defs(),
-    body: frame + header.join("") + months.join("") + columns.join("") + bird,
+    defs: flowerDefs(t) + SWALLOW + cells + clip("page", W, H) + g.defs(),
+    body: paper(t, W, H) + heading + header.join("") + months.join("") + columns.join("") + `<g clip-path="url(#page)">${bird}</g>` + frame(t, W, H),
   });
 }

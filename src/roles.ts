@@ -1,79 +1,65 @@
 import { icon } from "./card";
 import { roles } from "./content";
-import { BIRD, comb, linearChain } from "./drum";
 import { TITLE_SLOT } from "./hero";
-import { cycle, motion } from "./motion";
+import { cycle, motion, sway } from "./motion";
+import { clip, flowerDefs, frame, lantern, paper } from "./ornament";
 import { n, svgDoc } from "./svg";
 import type { Theme } from "./theme";
 import { Glyphs, measure, type TextStyle } from "./type";
 
 const W = 880;
-const H = 252;
-const PAD = 24;
-const BIRD_GAP = 140;
+const H = 276;
+const PAD = 26;
 
 export function rolesAlt(): string {
   return `What I do: ${roles.map((r) => `${r.title} (${r.stack.join(", ")})`).join("; ")}.`;
 }
 
-/**
- * The roles as a frieze, the way a drum's side is banded: Lạc birds fly along
- * the top band, a chain runs along the bottom, and each role sits in a small
- * medallion. Medallions light up in turn, on the hero title's beat.
- */
+/** Kỹ năng là dãy đèn lồng treo trên dây hoa; đèn sáng lần lượt theo nhịp chức danh ở đầu trang. */
 export function rolesArt(t: Theme): string {
   const g = new Glyphs();
   const col = (W - PAD * 2) / roles.length;
-  const titleStyle: TextStyle = { font: "title", size: 16, tracking: -0.01 };
+  const titleStyle: TextStyle = { font: "title", size: 17, tracking: -0.01 };
   const stackStyle: TextStyle = { font: "mono", size: 11 };
+  const wire = (x: number) => 14 + 26 * (1 - ((x - W / 2) / (W / 2)) ** 2);
 
   const columns = roles.map((r, i) => {
     const cx = PAD + col * (i + 0.5);
     for (const w of [measure(titleStyle, r.title), ...r.stack.map((line) => measure(stackStyle, line))]) {
-      if (w > col - 12) throw new Error(`role "${r.title}" is wider than its column`);
+      if (w > col - 8) throw new Error(`role "${r.title}" is wider than its column`);
     }
-    const medallion =
-      `<g transform="translate(${n(cx)} 104)" color="${t.bronze}" stroke="currentColor" fill="none">` +
-      `<circle class="glow" style="animation-delay:${i * TITLE_SLOT}s" r="33" fill="currentColor" fill-opacity=".16" stroke="none" opacity="0"/>` +
-      `<circle r="33" stroke-opacity=".5"/><circle r="29.5"/>` +
-      `<g class="settle" style="animation-delay:${n(0.2 + i * 0.12)}s" stroke-width=".8">${comb(56, 22, 28)}</g>` +
-      `<circle r="20.5"/>` +
-      icon(r.icon, -12, -12, 24, "currentColor") +
-      `</g>`;
+    // Dây võng ở giữa nên bù độ dài dây treo để các đèn thẳng hàng.
+    const top = wire(cx);
+    const drop = 54 - top;
+    const glow = `<circle class="glow" style="animation-delay:${i * TITLE_SLOT}s" cy="${n(drop + 40)}" r="58" fill="url(#halo)" opacity="0"/>`;
     return (
-      medallion +
-      g.text(titleStyle, r.title, cx, 168, { fill: t.ink, anchor: "middle" }) +
-      r.stack.map((line, j) => g.text(stackStyle, line, cx, 192 + j * 17, { fill: t.muted, anchor: "middle" })).join("")
+      `<g transform="translate(${n(cx)} ${n(top)})"><g class="den" style="animation-delay:${n(-i * 1.3)}s">` +
+      `${lantern(t, drop, icon(r.icon, -12, -12, 24, t.onRed), glow)}</g></g>` +
+      g.text(titleStyle, r.title, cx, 209, { fill: t.ink, anchor: "middle" }) +
+      r.stack.map((line, j) => g.text(stackStyle, line, cx, 231 + j * 17, { fill: t.muted, anchor: "middle" })).join("")
     );
   });
 
-  let teeth = "";
-  for (let x = 3; x < W; x += 6) teeth += `M${x} 6v8`;
-  const flock = Array.from(
-    { length: Math.ceil(W / BIRD_GAP) + 2 },
-    (_, j) => `<use href="#bird" x="${j * BIRD_GAP + 40}" y="39"/>`,
-  ).join("");
-  const bands =
-    `<g clip-path="url(#frame)" color="${t.bronze}" stroke="currentColor" fill="none" opacity=".55">` +
-    `<path stroke-width=".8" d="${teeth}"/>` +
-    `<path d="M0 18.5H${W}M0 21.5H${W}M0 47.5H${W}M0 50.5H${W}M0 ${H - 30.5}H${W}M0 ${H - 27.5}H${W}"/>` +
-    `<g class="fly">${flock}</g>` +
-    `<g stroke-width=".9">${linearChain(PAD, W - PAD, H - 13, 3.4, 22)}</g>` +
-    `</g>`;
+  const garland = Array.from({ length: roles.length + 1 }, (_, i) => {
+    const x = Math.min(W - 34, Math.max(34, PAD + col * i));
+    return (
+      `<g transform="translate(${n(x)} ${n(wire(x))})"><use href="#mai" transform="translate(-9 3) scale(.75)"/>` +
+      `<use href="#dao" transform="translate(7 1) scale(.95)"/><use href="#nudao" transform="translate(17 8) rotate(130) scale(.8)"/></g>`
+    );
+  }).join("");
 
-  const frame = `<rect x=".5" y=".5" width="${W - 1}" height="${H - 1}" rx="14" fill="none" stroke="${t.line}" stroke-opacity=".16"/>`;
+  const body =
+    paper(t, W, H) +
+    `<path clip-path="url(#page)" d="M0 14Q${W / 2} 66 ${W} 14" fill="none" stroke="${t.gold}" stroke-width="1.8"/>` +
+    columns.join("") +
+    garland +
+    frame(t, W, H);
   const style = motion(
-    `.settle{animation:settle 2.2s cubic-bezier(.16,1,.3,1) backwards}@keyframes settle{from{transform:rotate(-90deg)}}`,
-    `.fly{animation:fly 16s steps(192) infinite}@keyframes fly{to{transform:translateX(-${BIRD_GAP}px)}}`,
+    sway("den", 3.2, 3.4),
     cycle("glow", roles.length, TITLE_SLOT, { enter: "opacity:0", lit: "opacity:1", exit: "opacity:0" }),
   );
-
-  return svgDoc({
-    width: W,
-    height: H,
-    title: rolesAlt(),
-    style,
-    defs: `<clipPath id="frame"><rect x=".5" y=".5" width="${W - 1}" height="${H - 1}" rx="14"/></clipPath>${BIRD}${g.defs()}`,
-    body: frame + bands + columns.join(""),
-  });
+  const halo =
+    `<radialGradient id="halo"><stop offset=".45" stop-color="${t.mai}" stop-opacity=".75"/>` +
+    `<stop offset="1" stop-color="${t.mai}" stop-opacity="0"/></radialGradient>`;
+  return svgDoc({ width: W, height: H, title: rolesAlt(), style, defs: halo + flowerDefs(t) + clip("page", W, H) + g.defs(), body });
 }

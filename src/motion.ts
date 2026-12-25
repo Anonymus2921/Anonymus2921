@@ -8,17 +8,10 @@ import { n } from "./svg";
 export const motion = (...rules: string[]): string =>
   `@media (prefers-reduced-motion:no-preference){${rules.join("")}}`;
 
-/**
- * Slow rotation; `seconds` per turn, negative turns counter-clockwise. An SVG
- * in <img> is repainted whole on every change, so the turn advances in steps
- * (`fps` per second): at these speeds that is sub-pixel, yet costs a fraction
- * of a 60fps repaint.
- */
-export function spin(cls: string, seconds: number, fps = 10): string {
-  const name = `${cls}-spin`;
-  const turn = Math.abs(seconds);
-  return `.${cls}{animation:${name} ${turn}s steps(${Math.round(turn * fps)}) infinite}@keyframes ${name}{to{transform:rotate(${seconds < 0 ? -360 : 360}deg)}}`;
-}
+/** Đung đưa quanh gốc toạ độ của phần tử, như vật treo trước gió. */
+export const sway = (cls: string, deg: number, seconds: number): string =>
+  `.${cls}{animation:${cls}-sway ${seconds}s ease-in-out infinite alternate}` +
+  `@keyframes ${cls}-sway{from{transform:rotate(${-deg}deg)}to{transform:rotate(${deg}deg)}}`;
 
 /** Digit strips from `Glyphs.roll` sliding into place once, on load. */
 export const ROLL = `.roll{animation:roll 1.7s cubic-bezier(.16,1,.3,1) backwards}@keyframes roll{from{transform:translateY(0)}}`;

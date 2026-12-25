@@ -9,6 +9,7 @@ import { n } from "./svg";
  */
 const FILES = {
   display: "BeVietnamPro-ExtraBold.ttf",
+  brush: "Charm-Bold.ttf",
   bold: "BeVietnamPro-Bold.ttf",
   title: "BeVietnamPro-SemiBold.ttf",
   body: "BeVietnamPro-Regular.ttf",
@@ -20,6 +21,7 @@ export type FontKey = keyof typeof FILES;
 
 const ID_PREFIX: Record<FontKey, string> = {
   display: "d",
+  brush: "c",
   bold: "b",
   title: "t",
   body: "r",
