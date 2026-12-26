@@ -13,7 +13,7 @@
 
 <p>
   <a href="https://github.com/nguyenquangtung004?tab=repositories&sort=stargazers"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/stats-dark.svg"><img src="assets/stats-light.svg" width="49.3%" alt="GitHub by the numbers: 0 stars, 0 forks, 1 followers, 5 commits in the last year, 0 PRs in the last year, 3 new repos in the last year."></picture></a>
-  <a href="https://github.com/nguyenquangtung004?tab=repositories"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/languages-dark.svg"><img src="assets/languages-light.svg" width="49.3%" alt="Languages across public repositories: Java 60%, TypeScript 21%, Dart 14%, Kotlin 4%, Objective-C 1%, Other 1%."></picture></a>
+  <a href="https://github.com/nguyenquangtung004?tab=repositories"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/languages-dark.svg"><img src="assets/languages-light.svg" width="49.3%" alt="Languages across public repositories: Java 52%, TypeScript 32%, Dart 12%, Kotlin 3%, Objective-C 1%, Other 1%."></picture></a>
 </p>
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/activity-dark.svg"><img src="assets/activity-light.svg" width="100%" alt="Contribution calendar: 113 contributions in the last year, 1 day in the current streak, 6 days in the longest streak."></picture>
