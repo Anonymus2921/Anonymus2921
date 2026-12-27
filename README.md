@@ -16,7 +16,7 @@
   <a href="https://github.com/nguyenquangtung004?tab=repositories"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/languages-dark.svg"><img src="assets/languages-light.svg" width="49.3%" alt="Languages across public repositories: Java 52%, TypeScript 32%, Dart 12%, Kotlin 3%, Objective-C 1%, Other 1%."></picture></a>
 </p>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/activity-dark.svg"><img src="assets/activity-light.svg" width="100%" alt="Contribution calendar: 113 contributions in the last year, 1 day in the current streak, 6 days in the longest streak."></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/activity-dark.svg"><img src="assets/activity-light.svg" width="100%" alt="Contribution calendar: 113 contributions in the last year, 0 days in the current streak, 6 days in the longest streak."></picture>
 
 Lately: production Flutter apps with BLoC and Clean Architecture, AR and beauty filter SDKs in React Native livestream apps, and design systems for scalable UI component libraries.
 
